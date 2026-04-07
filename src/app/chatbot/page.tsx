@@ -42,7 +42,8 @@ export default function ChatbotPage() {
 
   useEffect(() => {
     const sessionId = Math.random().toString(36).substring(7);
-    const ws = new WebSocket(`ws://127.0.0.1:8000/api/v1/chat/stream/${sessionId}`);
+    const wsUrl = process.env.NEXT_PUBLIC_WS_URL || "ws://127.0.0.1:8000";
+    const ws = new WebSocket(`${wsUrl}/api/v1/chat/stream/${sessionId}`);
     
     ws.onmessage = (event) => {
       const data = JSON.parse(event.data);
