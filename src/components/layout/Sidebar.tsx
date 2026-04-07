@@ -38,15 +38,11 @@ const navItems = [
 
 export function Sidebar() {
   const pathname = usePathname();
-  const { isSidebarOpen, setSidebarOpen } = useAppStore();
+  const { isSidebarOpen, setSidebarOpen, theme, setTheme } = useAppStore();
   const [isProfileMenuOpen, setProfileMenuOpen] = React.useState(false);
 
-  const toggleTheme = (theme: 'dark' | 'light') => {
-    if (theme === 'dark') {
-      document.documentElement.classList.add('dark');
-    } else {
-      document.documentElement.classList.remove('dark');
-    }
+  const toggleTheme = (newTheme: 'dark' | 'light') => {
+    setTheme(newTheme);
   };
 
   return (
