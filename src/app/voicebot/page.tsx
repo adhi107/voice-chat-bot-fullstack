@@ -27,6 +27,8 @@ export default function VoiceBotPage() {
     { role: 'assistant', text: 'I can certainly help with that. Which plan are you currently on?' },
   ]);
 
+  const pcRef = useRef<RTCPeerConnection | null>(null);
+
   useEffect(() => {
     let interval: any;
     if (isCalling) {
@@ -38,6 +40,49 @@ export default function VoiceBotPage() {
     }
     return () => clearInterval(interval);
   }, [isCalling]);
+
+  const initializeVoiceCall = async () => {
+    setIsCalling(true);
+    try {
+      const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+      const pc = new RTCPeerConnection({
+        iceServers: [{ urls: "stun:stun.l.google.com:19302" }]
+      });
+      pcRef.current = pc;
+      
+      stream.getTracks().forEach(track => pc.addTrack(track, stream));
+
+      pc.ontrack = (event) => {
+        const audioElement = document.createElement('audio');
+        audioElement.srcObject = event.streams[0];
+        audioElement.autoplay = true;
+      };
+      
+      const offer = await pc.createOffer();
+      await pc.setLocalDescription(offer);
+
+      const response = await fetch("http://127.0.0.1:8000/api/v1/rtc/offer", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ sdp: pc.localDescription?.sdp, type: pc.localDescription?.type })
+      });
+      
+      const answer = await response.json();
+      await pc.setRemoteDescription(answer);
+
+    } catch (e) {
+      console.error(e);
+      setIsCalling(false);
+    }
+  };
+
+  const endCall = () => {
+    if (pcRef.current) {
+      pcRef.current.close();
+      pcRef.current = null;
+    }
+    setIsCalling(false);
+  };
 
   const formatTime = (sec: number) => {
     const m = Math.floor(sec / 60);
@@ -75,7 +120,7 @@ export default function VoiceBotPage() {
                 <p className="text-muted-foreground mt-2">Ready to handle your inquiries in real-time with ultra-low latency.</p>
               </div>
               <button 
-                onClick={() => setIsCalling(true)}
+                onClick={initializeVoiceCall}
                 className="w-full bg-primary text-primary-foreground py-4 rounded-2xl font-bold flex items-center justify-center gap-3 hover:shadow-xl hover:shadow-primary/20 transition-all active:scale-95"
               >
                 <Mic className="w-5 h-5 fill-current" /> Initialize Voice Call
@@ -147,7 +192,7 @@ export default function VoiceBotPage() {
                   {isMuted ? <MicOff className="w-6 h-6" /> : <Mic className="w-6 h-6" />}
                 </button>
                 <button 
-                  onClick={() => setIsCalling(false)}
+                  onClick={endCall}
                   className="p-6 rounded-3xl bg-red-500 text-white shadow-xl shadow-red-500/30 hover:bg-red-600 transition-all active:scale-95"
                 >
                   <PhoneOff className="w-8 h-8 fill-current" />

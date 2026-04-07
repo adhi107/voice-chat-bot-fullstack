@@ -21,13 +21,25 @@ import { cn } from '../../lib/utils';
 export default function PlaygroundPage() {
   const [loading, setLoading] = useState(false);
   const [response, setResponse] = useState<string | null>(null);
+  const [pipelineStep, setPipelineStep] = useState<number>(0);
 
   const testConnection = () => {
     setLoading(true);
+    setResponse(null);
+    setPipelineStep(1); // Routing...
+
     setTimeout(() => {
-      setResponse("This is a simulated AI response from GPT-4. The platform correctly handled the STT/TTS conversion with a latency of 450ms.");
-      setLoading(false);
-    }, 1500);
+      setPipelineStep(2); // Transcribing...
+      setTimeout(() => {
+        setPipelineStep(3); // LLM processing...
+        setTimeout(() => {
+          setPipelineStep(4); // Synthesis...
+          setResponse("This is a simulated AI response from GPT-4. The platform correctly handled the STT/TTS conversion with a latency of 450ms.");
+          setLoading(false);
+          setPipelineStep(0);
+        }, 800);
+      }, 500);
+    }, 400);
   };
 
   return (
@@ -143,28 +155,68 @@ export default function PlaygroundPage() {
                 </button>
               </div>
 
-              <div className="bg-card border rounded-3xl p-6 shadow-sm flex flex-col overflow-hidden bg-zinc-950/[0.02] dark:bg-zinc-50/[0.02]">
+              <div className="bg-card border rounded-3xl p-6 shadow-sm flex flex-col overflow-hidden bg-[radial-gradient(ellipse_at_bottom_right,_var(--tw-gradient-stops))] from-primary/5 via-background to-background relative group">
                 <h4 className="text-sm font-bold text-muted-foreground mb-4">Pipeline Response</h4>
+                
+                {/* Empty State */}
                 {!response && !loading && (
-                   <div className="flex-1 flex items-center justify-center opacity-30 italic text-sm">
+                   <div className="flex-1 flex items-center justify-center opacity-40 italic text-sm">
                       Run a test to see the response...
                    </div>
                 )}
+
+                {/* Loading / Processing State */}
+                {loading && !response && (
+                  <div className="flex-1 flex flex-col justify-center space-y-6 py-4">
+                    <div className={cn("flex items-center gap-4 transition-all duration-500", pipelineStep >= 1 ? "opacity-100 translate-x-0" : "opacity-30 -translate-x-4")}>
+                      <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all", pipelineStep > 1 ? "bg-emerald-500 text-white" : pipelineStep === 1 ? "bg-primary text-primary-foreground animate-pulse" : "bg-secondary text-muted-foreground")}>1</div>
+                      <div className="flex-1">
+                        <p className="text-sm font-bold">API Routing</p>
+                        <p className="text-xs text-muted-foreground">{pipelineStep === 1 ? "Connecting to secure endpoint..." : pipelineStep > 1 && "Connected"}</p>
+                      </div>
+                    </div>
+                    <div className={cn("flex items-center gap-4 transition-all duration-500 delay-100", pipelineStep >= 2 ? "opacity-100 translate-x-0" : "opacity-30 -translate-x-4")}>
+                      <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all", pipelineStep > 2 ? "bg-emerald-500 text-white" : pipelineStep === 2 ? "bg-primary text-primary-foreground animate-pulse" : "bg-secondary text-muted-foreground")}>2</div>
+                      <div className="flex-1">
+                        <p className="text-sm font-bold">Speech-to-Text (Deepgram)</p>
+                        <p className="text-xs text-muted-foreground">{pipelineStep === 2 ? "Transcribing audio..." : pipelineStep > 2 && "Transcribed cleanly"}</p>
+                      </div>
+                    </div>
+                    <div className={cn("flex items-center gap-4 transition-all duration-500 delay-200", pipelineStep >= 3 ? "opacity-100 translate-x-0" : "opacity-30 -translate-x-4")}>
+                      <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all", pipelineStep > 3 ? "bg-emerald-500 text-white" : pipelineStep === 3 ? "bg-primary text-primary-foreground animate-pulse" : "bg-secondary text-muted-foreground")}>3</div>
+                      <div className="flex-1">
+                        <p className="text-sm font-bold">LLM Inference (GPT-4)</p>
+                        <p className="text-xs text-muted-foreground">{pipelineStep === 3 ? "Generating tokens..." : pipelineStep > 3 && "Context resolved"}</p>
+                      </div>
+                    </div>
+                    <div className={cn("flex items-center gap-4 transition-all duration-500 delay-300", pipelineStep >= 4 ? "opacity-100 translate-x-0" : "opacity-30 -translate-x-4")}>
+                      <div className={cn("w-8 h-8 rounded-full flex items-center justify-center text-xs font-bold transition-all", pipelineStep > 4 ? "bg-emerald-500 text-white" : pipelineStep === 4 ? "bg-primary text-primary-foreground animate-pulse" : "bg-secondary text-muted-foreground")}>4</div>
+                      <div className="flex-1">
+                        <p className="text-sm font-bold">Text-to-Speech (ElevenLabs)</p>
+                        <p className="text-xs text-muted-foreground">{pipelineStep === 4 ? "Synthesizing voice..." : pipelineStep > 4 && "Audio generated"}</p>
+                      </div>
+                    </div>
+                  </div>
+                )}
+
+                {/* Final Response State */}
                 {response && (
                   <div className="flex-1 space-y-6">
-                    <p className="text-sm font-medium leading-relaxed animate-in fade-in slide-in-from-bottom-2">
-                       {response}
-                    </p>
-                    <div className="flex items-center gap-4 bg-primary/5 p-4 rounded-2xl border border-primary/10">
-                      <button className="p-3 bg-primary text-primary-foreground rounded-xl shadow-lg shadow-primary/10"><Volume2 className="w-5 h-5" /></button>
+                    <div className="bg-primary/5 border border-primary/20 p-5 rounded-2xl">
+                      <p className="text-sm font-medium leading-relaxed animate-in fade-in slide-in-from-bottom-2">
+                        {response}
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-4 bg-secondary/50 p-4 rounded-2xl border transition-all hover:bg-secondary/70">
+                      <button className="p-3 bg-primary text-primary-foreground rounded-xl shadow-lg shadow-primary/20 hover:scale-105 transition-transform"><Volume2 className="w-5 h-5" /></button>
                       <div className="flex-1">
-                        <p className="text-xs font-bold text-primary">Audio Sample Generated</p>
+                        <p className="text-xs font-bold text-foreground">Audio Sample Generated</p>
                         <p className="text-[10px] text-muted-foreground">Provider: ElevenLabs Multi-model V2</p>
                       </div>
-                      <div className="h-6 w-[1px] bg-primary/20 mx-2" />
-                      <div className="flex gap-1 h-4 items-center">
-                        {[...Array(20)].map((_, i) => (
-                           <div key={i} className="w-0.5 bg-primary/40 rounded-full" style={{ height: `${20 + Math.random() * 80}%` }} />
+                      <div className="h-6 w-[1px] bg-border mx-2" />
+                      <div className="flex gap-1 h-5 items-center px-2">
+                        {[...Array(24)].map((_, i) => (
+                           <div key={i} className="w-0.5 bg-primary/60 rounded-full animate-waveform" style={{ height: `${20 + Math.random() * 80}%`, animationDelay: `-${i * 0.1}s` }} />
                         ))}
                       </div>
                     </div>

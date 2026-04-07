@@ -38,6 +38,41 @@ export default function ChatbotPage() {
   const [input, setInput] = useState('');
   const [isTyping, setIsTyping] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const wsRef = useRef<WebSocket | null>(null);
+
+  useEffect(() => {
+    const sessionId = Math.random().toString(36).substring(7);
+    const ws = new WebSocket(`ws://127.0.0.1:8000/api/v1/chat/stream/${sessionId}`);
+    
+    ws.onmessage = (event) => {
+      const data = JSON.parse(event.data);
+      if (data.type === 'chunk') {
+        setIsTyping(false);
+        setMessages(prev => {
+          const newMessages = [...prev];
+          const lastMsg = newMessages[newMessages.length - 1];
+          // If the last message is already from the assistant, append to it. 
+          // Otherwise, create a new assistant message for this stream.
+          if (lastMsg && lastMsg.role === 'assistant' && prev.length > 1) {
+            lastMsg.content += data.content;
+          } else {
+            newMessages.push({
+              id: Date.now().toString(),
+              role: 'assistant',
+              content: data.content,
+              timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
+            });
+          }
+          return newMessages;
+        });
+      } else if (data.type === 'done') {
+        setIsTyping(false);
+      }
+    };
+    
+    wsRef.current = ws;
+    return () => ws.close();
+  }, []);
 
   const sendMessage = () => {
     if (!input.trim()) return;
@@ -53,17 +88,9 @@ export default function ChatbotPage() {
     setInput('');
     setIsTyping(true);
 
-    // Simulate AI response
-    setTimeout(() => {
-      const aiMsg: Message = {
-        id: (Date.now() + 1).toString(),
-        role: 'assistant',
-        content: "I've processed your request. Based on the documentation, you can implement the **LiveKit SDK** for high-quality audio streaming. \n\n### Implementation steps:\n1. Initialize Room\n2. Connect to URI\n3. Attach audio track\n\nWould you like a code snippet?",
-        timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })
-      };
-      setMessages(prev => [...prev, aiMsg]);
-      setIsTyping(false);
-    }, 1500);
+    if (wsRef.current && wsRef.current.readyState === WebSocket.OPEN) {
+      wsRef.current.send(JSON.stringify({ content: userMsg.content }));
+    }
   };
 
   useEffect(() => {
