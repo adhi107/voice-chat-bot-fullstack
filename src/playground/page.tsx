@@ -1,0 +1,218 @@
+"use client";
+
+import React, { useState } from 'react';
+import { Sidebar } from '@/components/layout/Sidebar';
+import { 
+  Zap, 
+  Settings2, 
+  Play, 
+  Mic, 
+  Terminal, 
+  Cpu, 
+  Coins, 
+  Timer,
+  CheckCircle2,
+  AlertTriangle,
+  History,
+  Volume2
+} from 'lucide-react';
+import { cn } from '@/lib/utils';
+
+export default function PlaygroundPage() {
+  const [loading, setLoading] = useState(false);
+  const [response, setResponse] = useState<string | null>(null);
+
+  const testConnection = () => {
+    setLoading(true);
+    setTimeout(() => {
+      setResponse("This is a simulated AI response from GPT-4. The platform correctly handled the STT/TTS conversion with a latency of 450ms.");
+      setLoading(false);
+    }, 1500);
+  };
+
+  return (
+    <div className="flex bg-background h-screen overflow-hidden">
+      <Sidebar />
+      <main className="flex-1 flex flex-col overflow-hidden">
+        
+        <header className="h-16 border-b px-8 flex items-center justify-between bg-card/30 backdrop-blur-md">
+          <div className="flex items-center gap-4">
+            <div className="bg-primary/10 p-2 rounded-lg">
+              <Terminal className="w-5 h-5 text-primary" />
+            </div>
+            <h1 className="text-xl font-bold tracking-tight">API Playground</h1>
+          </div>
+          <div className="flex items-center gap-3">
+             <button className="text-sm font-medium text-muted-foreground hover:text-foreground flex items-center gap-2 px-3 py-1.5 rounded-lg hover:bg-secondary">
+              <History className="w-4 h-4" /> History
+            </button>
+            <button className="bg-primary text-primary-foreground px-4 py-2 rounded-lg font-bold text-sm flex items-center gap-2 hover:bg-primary/90 transition-all shadow-lg shadow-primary/10">
+              Save Setup <CheckCircle2 className="w-4 h-4" />
+            </button>
+          </div>
+        </header>
+
+        <div className="flex-1 overflow-hidden p-6 flex flex-col lg:flex-row gap-6">
+          
+          {/* Config Panel */}
+          <aside className="w-full lg:w-[320px] space-y-6 overflow-y-auto pr-2 pb-10 scrollbar-hide">
+             <div className="space-y-4">
+               <h3 className="text-xs font-bold uppercase tracking-widest text-muted-foreground flex items-center gap-2">
+                 <Settings2 className="w-3.5 h-3.5" /> Pipeline Settings
+               </h3>
+               
+               <ConfigGroup label="LLM Provider">
+                 <select className="w-full bg-card border rounded-xl p-3 text-sm focus:ring-1 ring-primary appearance-none outline-none">
+                    <option>OpenAI GPT-4 Turbo</option>
+                    <option>Anthropic Claude 3</option>
+                    <option>Mistral Large</option>
+                 </select>
+               </ConfigGroup>
+
+               <ConfigGroup label="STT Provider">
+                 <select className="w-full bg-card border rounded-xl p-3 text-sm focus:ring-1 ring-primary appearance-none outline-none">
+                    <option>Deepgram Nova-2</option>
+                    <option>OpenAI Whisper</option>
+                    <option>AssemblyAI</option>
+                 </select>
+               </ConfigGroup>
+
+               <ConfigGroup label="TTS Provider">
+                 <select className="w-full bg-card border rounded-xl p-3 text-sm focus:ring-1 ring-primary appearance-none outline-none">
+                    <option>ElevenLabs V2</option>
+                    <option>Play.ht Pro</option>
+                    <option>Google WaveNet</option>
+                 </select>
+               </ConfigGroup>
+
+               <div className="pt-4 space-y-3">
+                 <h4 className="text-xs font-bold text-muted-foreground">Parameters</h4>
+                 <div className="bg-secondary/30 p-4 rounded-xl border space-y-4">
+                   <div className="space-y-2">
+                     <div className="flex justify-between text-xs font-medium">
+                       <span>Temperature</span>
+                       <span className="text-primary">0.7</span>
+                     </div>
+                     <input type="range" className="w-full h-1.5 bg-secondary rounded-lg appearance-none accent-primary" />
+                   </div>
+                   <div className="space-y-2">
+                     <div className="flex justify-between text-xs font-medium">
+                       <span>Max Tokens</span>
+                       <span className="text-primary">2048</span>
+                     </div>
+                     <input type="range" className="w-full h-1.5 bg-secondary rounded-lg appearance-none accent-primary" />
+                   </div>
+                 </div>
+               </div>
+             </div>
+          </aside>
+
+          {/* Main Area */}
+          <div className="flex-1 flex flex-col gap-6 overflow-hidden">
+            
+            {/* IO Area */}
+            <div className="flex-1 grid grid-rows-2 gap-6 overflow-hidden">
+              <div className="bg-card border rounded-3xl p-6 shadow-sm flex flex-col overflow-hidden relative group">
+                <div className="flex items-center justify-between mb-4">
+                  <h4 className="text-sm font-bold text-muted-foreground">Input Area</h4>
+                  <div className="flex items-center gap-2">
+                    <button className="p-2 hover:bg-secondary rounded-xl text-primary transition-all"><Mic className="w-4 h-4" /></button>
+                    <span className="text-[10px] bg-secondary px-2 py-1 rounded text-muted-foreground uppercase font-bold tracking-tighter">Text / Voice</span>
+                  </div>
+                </div>
+                <textarea 
+                   placeholder="Type or speak into the microphone to test your pipeline..."
+                   className="flex-1 w-full bg-transparent border-none focus:ring-0 text-sm resize-none font-medium leading-relaxed"
+                />
+                <button 
+                  onClick={testConnection}
+                  disabled={loading}
+                  className={cn(
+                    "absolute bottom-6 right-6 p-4 rounded-2xl transition-all active:scale-90 flex items-center gap-3",
+                    loading ? "bg-muted cursor-wait" : "bg-primary text-primary-foreground shadow-2xl shadow-primary/20 hover:shadow-primary/40"
+                  )}
+                >
+                  {loading ? (
+                    <div className="w-5 h-5 border-2 border-primary-foreground/30 border-t-primary-foreground rounded-full animate-spin" />
+                  ) : (
+                    <>
+                      <span className="font-bold text-sm tracking-wide">RUN TEST</span>
+                      <Play className="w-5 h-5 fill-current" />
+                    </>
+                  )}
+                </button>
+              </div>
+
+              <div className="bg-card border rounded-3xl p-6 shadow-sm flex flex-col overflow-hidden bg-zinc-950/[0.02] dark:bg-zinc-50/[0.02]">
+                <h4 className="text-sm font-bold text-muted-foreground mb-4">Pipeline Response</h4>
+                {!response && !loading && (
+                   <div className="flex-1 flex items-center justify-center opacity-30 italic text-sm">
+                      Run a test to see the response...
+                   </div>
+                )}
+                {response && (
+                  <div className="flex-1 space-y-6">
+                    <p className="text-sm font-medium leading-relaxed animate-in fade-in slide-in-from-bottom-2">
+                       {response}
+                    </p>
+                    <div className="flex items-center gap-4 bg-primary/5 p-4 rounded-2xl border border-primary/10">
+                      <button className="p-3 bg-primary text-primary-foreground rounded-xl shadow-lg shadow-primary/10"><Volume2 className="w-5 h-5" /></button>
+                      <div className="flex-1">
+                        <p className="text-xs font-bold text-primary">Audio Sample Generated</p>
+                        <p className="text-[10px] text-muted-foreground">Provider: ElevenLabs Multi-model V2</p>
+                      </div>
+                      <div className="h-6 w-[1px] bg-primary/20 mx-2" />
+                      <div className="flex gap-1 h-4 items-center">
+                        {[...Array(20)].map((_, i) => (
+                           <div key={i} className="w-0.5 bg-primary/40 rounded-full" style={{ height: `${20 + Math.random() * 80}%` }} />
+                        ))}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </div>
+            </div>
+
+            {/* Metrics Panel */}
+            <div className="grid grid-cols-1 md:grid-cols-4 gap-4 pb-4">
+               <MetricItem label="Full Latency" value="450ms" icon={Timer} color="blue" />
+               <MetricItem label="Tokens Used" value="128" icon={Cpu} color="purple" />
+               <MetricItem label="Total Cost" value="$0.012" icon={Coins} color="emerald" />
+               <MetricItem label="Efficiency" value="98%" icon={Zap} color="orange" />
+            </div>
+
+          </div>
+        </div>
+      </main>
+    </div>
+  );
+}
+
+function ConfigGroup({ label, children }: any) {
+  return (
+    <div className="space-y-2">
+      <label className="text-[10px] font-bold uppercase text-muted-foreground ml-1 tracking-tighter opacity-60">{label}</label>
+      {children}
+    </div>
+  );
+}
+
+function MetricItem({ label, value, icon: Icon, color }: any) {
+  return (
+    <div className="bg-card border rounded-2xl p-4 flex items-center gap-4 shadow-sm hover:shadow-md transition-shadow">
+       <div className={cn(
+         "w-10 h-10 rounded-xl flex items-center justify-center",
+         color === 'blue' && "bg-blue-500/10 text-blue-500",
+         color === 'purple' && "bg-purple-500/10 text-purple-500",
+         color === 'emerald' && "bg-emerald-500/10 text-emerald-500",
+         color === 'orange' && "bg-orange-500/10 text-orange-500",
+       )}>
+         <Icon className="w-5 h-5" />
+       </div>
+       <div>
+         <p className="text-[10px] font-bold text-muted-foreground uppercase">{label}</p>
+         <p className="text-lg font-bold">{value}</p>
+       </div>
+    </div>
+  );
+}
