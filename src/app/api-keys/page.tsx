@@ -1,174 +1,193 @@
 "use client";
 
-import React, { useState } from 'react';
+import React from 'react';
 import { Sidebar } from '@/components/layout/Sidebar';
 import { 
-  Plus, 
-  Key, 
-  Trash2, 
-  Copy, 
-  Eye, 
-  EyeOff, 
-  CheckCircle2, 
-  AlertCircle,
-  ExternalLink,
-  ShieldHalf,
-  Workflow
+  TrendingUp, 
+  DollarSign, 
+  Activity, 
+  Zap,
+  ArrowUpRight,
+  ChevronRight
 } from 'lucide-react';
 import { cn } from '@/lib/utils';
+import { 
+  AreaChart, 
+  Area, 
+  XAxis, 
+  YAxis, 
+  CartesianGrid, 
+  Tooltip, 
+  ResponsiveContainer,
+  PieChart,
+  Pie,
+  Cell
+} from 'recharts';
 
-const initialKeys = [
-  { id: '1', provider: 'OpenAI', name: 'GPT-4 Production', key: 'sk-proj-********************4jK2', type: 'LLM', status: 'active', lastUsed: '2m ago' },
-  { id: '2', provider: 'Deepgram', name: 'STT Realtime', key: 'dg-********************8xP9', type: 'STT', status: 'active', lastUsed: '1h ago' },
-  { id: '3', provider: 'ElevenLabs', name: 'TTS Premium', key: 'el-********************0zL1', type: 'TTS', status: 'error', lastUsed: '3h ago' },
+const usageData = [
+  { name: 'Mon', chat: 4000, voice: 2400 },
+  { name: 'Tue', chat: 3000, voice: 1398 },
+  { name: 'Wed', chat: 2000, voice: 9800 },
+  { name: 'Thu', chat: 2780, voice: 3908 },
+  { name: 'Fri', chat: 1890, voice: 4800 },
+  { name: 'Sat', chat: 2390, voice: 3800 },
+  { name: 'Sun', chat: 3490, voice: 4300 },
 ];
 
-export default function APIKeysPage() {
-  const [keys, setKeys] = useState(initialKeys);
-  const [showKey, setShowKey] = useState<string | null>(null);
+const costData = [
+  { name: 'LLM', value: 400, color: '#3b82f6' },
+  { name: 'STT', value: 300, color: '#a855f7' },
+  { name: 'TTS', value: 200, color: '#ec4899' },
+];
 
+export default function Dashboard() {
   return (
-    <div className="flex bg-background min-h-screen">
+    <div className="flex bg-background min-h-screen font-sans selection:bg-primary/10">
       <Sidebar />
-      <main className="flex-1 px-8 py-10 space-y-8">
+      <main className="flex-1 overflow-y-auto px-8 py-10 space-y-8">
         
-        <header className="flex justify-between items-start">
-          <div className="space-y-1">
-            <h1 className="text-3xl font-bold tracking-tight">API Management</h1>
-            <p className="text-muted-foreground">Connect and manage your AI provider credentials.</p>
+        {/* Header */}
+        <section className="flex justify-between items-end">
+          <div>
+            <h1 className="text-3xl font-bold tracking-tight">Overview</h1>
+            <p className="text-muted-foreground mt-1">Platform performance and usage metrics.</p>
           </div>
-          <button className="bg-primary text-primary-foreground px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 hover:bg-primary/90 transition-all shadow-lg shadow-primary/10">
-            <Plus className="w-4 h-4" /> Add New Key
+          <button className="bg-primary text-primary-foreground px-4 py-2 rounded-lg font-medium text-sm flex items-center gap-2 hover:bg-primary/90 transition-all">
+            Export Data <ChevronRight className="w-4 h-4" />
           </button>
-        </header>
-
-        {/* Section Cards */}
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <ProviderCard category="LLM Providers" count={8} color="blue" />
-          <ProviderCard category="STT Providers" count={4} color="purple" />
-          <ProviderCard category="TTS Providers" count={6} color="pink" />
-        </div>
-
-        {/* Keys Table Container */}
-        <section className="bg-card border rounded-2xl shadow-sm overflow-hidden">
-          <div className="p-6 border-b flex items-center justify-between bg-zinc-50/50 dark:bg-zinc-900/50">
-            <h3 className="font-bold flex items-center gap-2">
-              <Key className="w-4 h-4 text-primary" /> Active API Keys
-            </h3>
-            <div className="flex gap-2">
-              <span className="text-xs bg-emerald-500/10 text-emerald-500 px-2.5 py-1 rounded-full font-medium flex items-center gap-1.5">
-                <div className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse" /> All Systems Operational
-              </span>
-            </div>
-          </div>
-          
-          <div className="overflow-x-auto">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="border-b text-xs uppercase tracking-wider text-muted-foreground font-semibold bg-muted/30">
-                  <th className="px-6 py-4">Provider / Name</th>
-                  <th className="px-6 py-4">Type</th>
-                  <th className="px-6 py-4">API Key</th>
-                  <th className="px-6 py-4">Status</th>
-                  <th className="px-6 py-4">Last Used</th>
-                  <th className="px-6 py-4 text-right">Actions</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y">
-                {keys.map((k) => (
-                  <tr key={k.id} className="group hover:bg-muted/30 transition-colors">
-                    <td className="px-6 py-5">
-                      <div className="flex items-center gap-3">
-                        <div className="w-9 h-9 bg-primary/10 rounded-lg flex items-center justify-center border font-bold text-xs text-primary">
-                          {k.provider.substring(0, 2).toUpperCase()}
-                        </div>
-                        <div>
-                          <p className="text-sm font-semibold">{k.name}</p>
-                          <p className="text-xs text-muted-foreground">{k.provider}</p>
-                        </div>
-                      </div>
-                    </td>
-                    <td className="px-6 py-5">
-                      <span className={cn(
-                        "text-[10px] uppercase font-bold px-2 py-0.5 rounded-full border",
-                        k.type === 'LLM' && "bg-blue-500/5 text-blue-500 border-blue-500/20",
-                        k.type === 'STT' && "bg-purple-500/5 text-purple-500 border-purple-500/20",
-                        k.type === 'TTS' && "bg-pink-500/5 text-pink-500 border-pink-500/20",
-                      )}>
-                        {k.type}
-                      </span>
-                    </td>
-                    <td className="px-6 py-5">
-                      <div className="flex items-center gap-2 font-mono text-xs text-muted-foreground bg-secondary/50 px-3 py-1.5 rounded-lg border w-fit">
-                        {showKey === k.id ? k.key : '••••••••••••••••••••••••'}
-                        <button 
-                          onClick={() => setShowKey(showKey === k.id ? null : k.id)}
-                          className="hover:text-foreground transition-colors ml-1"
-                        >
-                          {showKey === k.id ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                        </button>
-                      </div>
-                    </td>
-                    <td className="px-6 py-5">
-                      <div className="flex items-center gap-1.5">
-                        {k.status === 'active' ? (
-                          <CheckCircle2 className="w-4 h-4 text-emerald-500" />
-                        ) : (
-                          <AlertCircle className="w-4 h-4 text-amber-500" />
-                        )}
-                        <span className={cn(
-                          "text-xs font-medium capitalize",
-                          k.status === 'active' ? "text-emerald-600 dark:text-emerald-500" : "text-amber-600 dark:text-amber-500"
-                        )}>
-                          {k.status}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-6 py-5 text-xs text-muted-foreground">{k.lastUsed}</td>
-                    <td className="px-6 py-5 text-right">
-                      <div className="flex justify-end gap-1">
-                        <button className="p-2 hover:bg-secondary rounded-lg text-muted-foreground transition-colors"><Copy className="w-4 h-4" /></button>
-                        <button className="p-2 hover:bg-secondary rounded-lg text-muted-foreground transition-colors"><Trash2 className="w-4 h-4 hover:text-destructive" /></button>
-                      </div>
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
         </section>
 
-        {/* Security Alert */}
-        <div className="bg-amber-500/5 border border-amber-500/20 p-5 rounded-2xl flex gap-5 items-center max-w-4xl">
-          <div className="bg-amber-500/20 p-3 rounded-2xl">
-            <ShieldHalf className="w-6 h-6 text-amber-500" />
-          </div>
-          <div>
-            <h4 className="font-bold text-amber-600 dark:text-amber-500">Security Best Practice</h4>
-            <p className="text-sm text-amber-600/80 dark:text-amber-500/70">Never share your API keys or check them into source control. Use environment variables for production environments.</p>
-          </div>
-          <button className="ml-auto text-sm font-bold text-amber-600 dark:text-amber-500 flex items-center gap-1.5 hover:underline">
-            Learn More <ExternalLink className="w-4 h-4" />
-          </button>
+        {/* Stats Grid */}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <StatCard title="Total Requests" value="128,492" trend="+12.5%" icon={Zap} color="blue" />
+          <StatCard title="Total Cost" value="$1,240.20" trend="+8.2%" icon={DollarSign} color="purple" />
+          <StatCard title="Active Chat Sessions" value="24" trend="-2" icon={Activity} color="emerald" />
+          <StatCard title="Active Voice Calls" value="12" trend="+4" icon={TrendingUp} color="orange" />
         </div>
+
+        {/* Charts Row */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          <div className="lg:col-span-2 bg-card border rounded-2xl p-6 shadow-sm">
+            <h3 className="text-lg font-semibold mb-6 flex items-center gap-2">
+              Usage Over Time <ArrowUpRight className="w-4 h-4 text-muted-foreground" />
+            </h3>
+            <div className="h-[300px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={usageData}>
+                  <defs>
+                    <linearGradient id="colorChat" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#3b82f6" stopOpacity={0.1}/>
+                      <stop offset="95%" stopColor="#3b82f6" stopOpacity={0}/>
+                    </linearGradient>
+                    <linearGradient id="colorVoice" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#a855f7" stopOpacity={0.1}/>
+                      <stop offset="95%" stopColor="#a855f7" stopOpacity={0}/>
+                    </linearGradient>
+                  </defs>
+                  <XAxis dataKey="name" axisLine={false} tickLine={false} tick={{fill: 'currentColor', opacity: 0.5, fontSize: 12}} />
+                  <YAxis hide />
+                  <Tooltip 
+                    contentStyle={{borderRadius: '0.75rem', border: '1px solid hsl(var(--border))', background: 'hsl(var(--background))'}}
+                  />
+                  <Area type="monotone" dataKey="chat" stroke="#3b82f6" fillOpacity={1} fill="url(#colorChat)" strokeWidth={2} />
+                  <Area type="monotone" dataKey="voice" stroke="#a855f7" fillOpacity={1} fill="url(#colorVoice)" strokeWidth={2} />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="bg-card border rounded-2xl p-6 shadow-sm">
+            <h3 className="text-lg font-semibold mb-6">Cost Breakdown</h3>
+            <div className="h-[250px] w-full">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={costData}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={60}
+                    outerRadius={80}
+                    paddingAngle={5}
+                    dataKey="value"
+                  >
+                    {costData.map((entry, index) => (
+                      <Cell key={`cell-${index}`} fill={entry.color} />
+                    ))}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+            <div className="space-y-3 mt-4">
+              {costData.map(item => (
+                <div key={item.name} className="flex justify-between items-center text-sm">
+                  <div className="flex items-center gap-2">
+                    <div className="w-2 h-2 rounded-full" style={{backgroundColor: item.color}} />
+                    <span className="text-muted-foreground">{item.name} Services</span>
+                  </div>
+                  <span className="font-semibold">${item.value}.00</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+
+        {/* Activity Feed */}
+        <section className="bg-card border rounded-2xl p-6 shadow-sm">
+          <h3 className="text-lg font-semibold mb-6">Recent Activity</h3>
+          <div className="space-y-4">
+            {[
+              { type: 'KEY', title: 'New API Key Created', meta: 'Just now • Production Env', color: 'bg-blue-500' },
+              { type: 'BILL', title: 'Invoice Paid', meta: '2 hours ago • $1,240.20', color: 'bg-emerald-500' },
+              { type: 'VOICE', title: 'LiveKit Room Active', meta: '5 hours ago • 12 active callers', color: 'bg-purple-500' },
+              { type: 'USER', title: 'Member Invited', meta: 'Yesterday • sarah@example.com', color: 'bg-orange-500' },
+            ].map((item, i) => (
+              <div key={i} className="flex items-center gap-4 p-3 rounded-xl hover:bg-secondary/50 transition-colors group">
+                <div className={cn("w-1.5 h-1.5 rounded-full", item.color)} />
+                <div className="flex-1">
+                  <p className="text-sm font-medium">{item.title}</p>
+                  <p className="text-xs text-muted-foreground">{item.meta}</p>
+                </div>
+                <button className="opacity-0 group-hover:opacity-100 transition-opacity p-2 hover:bg-background rounded-lg">
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            ))}
+          </div>
+        </section>
 
       </main>
     </div>
   );
 }
 
-function ProviderCard({ category, count, color }: any) {
+function StatCard({ title, value, trend, icon: Icon, color }: any) {
   return (
-    <div className="bg-card border rounded-2xl p-6 relative overflow-hidden group">
-      <div className={cn(
-        "absolute -right-4 -top-4 w-24 h-24 rounded-full transition-all group-hover:scale-125 opacity-10",
-        color === 'blue' && "bg-blue-500",
-        color === 'purple' && "bg-purple-500",
-        color === 'pink' && "bg-pink-500",
-      )} />
-      <Workflow className="w-6 h-6 text-muted-foreground mb-4" />
-      <h4 className="text-lg font-bold">{category}</h4>
-      <p className="text-sm text-muted-foreground">{count} Providers Connected</p>
+    <div className="bg-card border rounded-2xl p-6 shadow-sm hover:shadow-md transition-all group overflow-hidden relative">
+      <div className="flex justify-between items-start relative z-10">
+        <div>
+          <p className="text-sm font-medium text-muted-foreground mb-1">{title}</p>
+          <h2 className="text-2xl font-bold">{value}</h2>
+          <p className={cn(
+            "text-xs mt-1 font-medium",
+            trend.startsWith('+') ? "text-emerald-500" : "text-amber-500"
+          )}>
+            {trend} from last month
+          </p>
+        </div>
+        <div className={cn(
+          "p-2 rounded-xl transition-colors",
+          color === 'blue' && "bg-blue-500/10 text-blue-500",
+          color === 'purple' && "bg-purple-500/10 text-purple-500",
+          color === 'emerald' && "bg-emerald-500/10 text-emerald-500",
+          color === 'orange' && "bg-orange-500/10 text-orange-500",
+        )}>
+          <Icon className="w-5 h-5" />
+        </div>
+      </div>
+      <div className="absolute -bottom-6 -right-6 opacity-5 group-hover:opacity-10 transition-opacity">
+        <Icon className="w-24 h-24" />
+      </div>
     </div>
   );
 }
