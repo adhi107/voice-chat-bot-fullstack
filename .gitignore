@@ -1,5 +1,6 @@
 # dependencies
 /node_modules
+/frontend/node_modules
 /.pnp
 .pnp.js
 
@@ -8,6 +9,7 @@
 
 # next.js
 /.next/
+/frontend/.next/
 /out/
 
 # production
@@ -26,10 +28,14 @@ yarn-error.log*
 # local env files
 .env*.local
 .env
+/frontend/.env
+/frontend/.env*.local
 
 # vercel
 .vercel
 
 # typescript
 *.tsbuildinfo
+/frontend/*.tsbuildinfo
 next-env.d.ts
+/frontend/next-env.d.ts
